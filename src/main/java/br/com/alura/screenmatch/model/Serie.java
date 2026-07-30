@@ -2,35 +2,35 @@ package br.com.alura.screenmatch.model;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 
+import br.com.alura.screenmatch.service.ConsultaLibreTranslate;
+
 import java.util.OptionalDouble;
 
 public class Serie {
 
-    private String titulo;
-    private Integer totalTemporadas;
-    private Double avaliacao;
-    private Categoria genero;
-    private String atores;
-    private String poster;
-    private String sinopse;
+	private String titulo;
+	private Integer totalTemporadas;
+	private Double avaliacao;
+	private Categoria genero;
+	private String atores;
+	private String poster;
+	private String sinopse;
 
-    public Serie(DadosSerie dadosSerie) {
+	public Serie(DadosSerie dadosSerie) {
 
-        this.titulo = dadosSerie.titulo();
-        this.totalTemporadas = dadosSerie.totalTemporadas();
-        try {
-            this.avaliacao = Double.parseDouble(dadosSerie.avaliacao());
-        } catch (NumberFormatException e) {
-            this.avaliacao = 0.0;
-        }
-        this.genero = Categoria.fromString(dadosSerie.genero().split(",")[0].trim());
-        this.atores = dadosSerie.atores();
-        this.poster = dadosSerie.poster();
-        this.sinopse = dadosSerie.sinopse();
+		this.titulo = dadosSerie.titulo();
+		this.totalTemporadas = dadosSerie.totalTemporadas();
+		try {
+			this.avaliacao = Double.parseDouble(dadosSerie.avaliacao());
+		} catch (NumberFormatException e) {
+			this.avaliacao = 0.0;
+		}
+		this.genero = Categoria.fromString(dadosSerie.genero().split(",")[0].trim());
+		this.atores = dadosSerie.atores();
+		this.poster = dadosSerie.poster();
+		this.sinopse = ConsultaLibreTranslate.obterTraducao(dadosSerie.sinopse()).trim();
 
-
-
-    }
+	}
 
 	public String getTitulo() {
 		return titulo;
@@ -90,9 +90,8 @@ public class Serie {
 
 	@Override
 	public String toString() {
-		return "Serie:"+" genero=" + genero + "titulo=" + titulo + ", totalTemporadas=" + totalTemporadas + ", avaliacao=" + avaliacao
-				+ " atores=" + atores + ", poster=" + poster + ", sinopse=" + "sinopse ";
+	    return "Serie:" + " genero=" + genero + "titulo=" + titulo + ", totalTemporadas=" + totalTemporadas
+	            + ", avaliacao=" + avaliacao + " atores=" + atores + ", poster=" + poster + ", sinopse=" + sinopse ;
 	}
-	
-	
+
 }
