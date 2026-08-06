@@ -3,18 +3,46 @@ package br.com.alura.screenmatch.model;
 import com.fasterxml.jackson.annotation.JsonAlias;
 
 import br.com.alura.screenmatch.service.ConsultaLibreTranslate;
+import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.OptionalDouble;
+@Entity
+@Table(name = "series")
 
 public class Serie {
-
+	@Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+	@Column
 	private String titulo;
 	private Integer totalTemporadas;
 	private Double avaliacao;
+	@Enumerated(EnumType.STRING)
 	private Categoria genero;
 	private String atores;
 	private String poster;
 	private String sinopse;
+	@Transient
+	private List<Episodio> episodios = new ArrayList<Episodio>();
+
+
+	public List<Episodio> getEpisodios() {
+		return episodios;
+	}
+
+	public void setEpisodios(List<Episodio> episodios) {
+		this.episodios = episodios;
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
 
 	public Serie(DadosSerie dadosSerie) {
 
@@ -30,6 +58,9 @@ public class Serie {
 		this.poster = dadosSerie.poster();
 		this.sinopse = ConsultaLibreTranslate.obterTraducao(dadosSerie.sinopse()).trim();
 
+	}
+
+	public Serie() {
 	}
 
 	public String getTitulo() {
