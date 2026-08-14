@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Scanner;
 import java.util.stream.Collectors;
 
@@ -25,10 +26,13 @@ public class Principal {
     private final String ENDERECO = "https://www.omdbapi.com/?t=";
     private final String API_KEY = "&apikey=6585022c";
     List<DadosSerie> dadosSeries = new ArrayList<>();
+   
 
     public Principal(SerieRepository repositorio) {
         this.repositorio = repositorio;
     }
+    
+    private List<Serie>  series = new ArrayList<Serie>();
 
     public void exibeMenu() {
         int opcao = -1;
@@ -64,12 +68,9 @@ public class Principal {
     }
 
     private void listarSeriesBuscadas() {
-    	List<Serie> series = new ArrayList<Serie>();
-    	series = dadosSeries.stream()
-    	.map(d -> new Serie(d))
-    	.collect(Collectors.toList());
-        dadosSeries.forEach(System.out::println);
-        
+
+       // List<Serie>  series = repositorio.findAll();
+        series = repositorio.findAll();
         series.stream()
         .sorted(Comparator.comparing(Serie::getGenero))
         .forEach(System.out::println);
@@ -87,6 +88,7 @@ public class Principal {
     }
 
     private DadosSerie getDadosSerie() {
+    	listarSeriesBuscadas();
         System.out.println("Digite o nome da série para busca");
         var nomeSerie = leitura.nextLine();
         var json = consumo.obterDados(ENDERECO + nomeSerie.replace(" ", "+") + API_KEY);
@@ -95,14 +97,31 @@ public class Principal {
     }
 
     private void buscarEpisodioPorSerie() {
-        DadosSerie dadosSerie = getDadosSerie();
+       // DadosSerie dadosSerie = getDadosSerie();
+    	System.out.println("Escolha uma série pelo nome:");
+    	var nomeSerie = leitura.nextLine();
         List<DadosTemporada> temporadas = new ArrayList<>();
-
-        for (int i = 1; i <= dadosSerie.totalTemporadas(); i++) {
-            var json = consumo.obterDados(ENDERECO + dadosSerie.titulo().replace(" ", "+") + "&season=" + i + API_KEY);
+        
+      Optional<Serie> serie = series.stream()
+       .filter(s -> s.getTitulo().toLowerCase().contains(nomeSerie.toLowerCase()))
+       .findFirst();
+       
+      if(serie.isPresent()) {
+        
+        
+        for (int i = 1; i <= serie.get().getTotalTemporadas(); i++) {
+            var json = consumo.obterDados(ENDERECO + serie.get().getTitulo().replace(" ", "+") + "&season=" + i + API_KEY);
             DadosTemporada dadosTemporada = conversor.obterDados(json, DadosTemporada.class);
             temporadas.add(dadosTemporada);
         }
-        temporadas.forEach(System.out::println);
+       List<Episodio> episodios = temporadas.stream()
+        .flatMap(d -> d.episodios().stream()
+        		.map(e -> new Episodio(d.numero(), e)))
+        .collect(Collectors.toList());
+       serie.get().setEpisodios(episodios);
+       repositorio.save(serie.get());
+      }else {
+    	  System.out.println("Série não encontrada.");
+      }
     }
 }
